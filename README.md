@@ -160,6 +160,23 @@ def reap(queue: Path, grace: int) -> int:
 
 </details>
 
+## Run it
+
+Python 3.10+ and the Claude Code CLI. No other dependencies.
+
+```bash
+python3 claude_worker.py enqueue --queue ./queue --prompt "Run the tests and fix the first failure" --cwd /srv/app
+python3 claude_worker.py run --queue ./queue --once
+python3 claude_worker.py status --queue ./queue
+python3 -m unittest discover -s tests -v   # tests use a fake claude binary
+```
+
+| Path | What it is |
+|---|---|
+| [`claude_worker.py`](claude_worker.py) | The worker: queue, atomic claim, lease renewal, reaping, retries with backoff, event log, CLI |
+| [`tests/test_worker.py`](tests/test_worker.py) | Tests, including eight workers racing for one job |
+| [`deploy/`](deploy) | systemd unit and cron example |
+
 ---
 
 <div align="center">
