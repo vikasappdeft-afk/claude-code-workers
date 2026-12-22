@@ -1,0 +1,24 @@
+# One worker per instance: systemctl enable --now claude-worker@1 claude-worker@2 claude-worker@3
+[Unit]
+Description=Claude Code worker %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=claude-worker
+WorkingDirectory=/opt/claude-code-workers
+# The API key lives in this file, readable only by the worker user (chmod 600).
+EnvironmentFile=/etc/claude-worker/env
+ExecStart=/usr/bin/python3 /opt/claude-code-workers/claude_worker.py run --queue /var/lib/claude-queue --worker %H:%i
+Restart=always
+RestartSec=10
+# Let a running job finish before systemd kills the worker; if it is killed anyway,
+# the job's lease runs out and another worker picks it up again.
+TimeoutStopSec=1900
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
