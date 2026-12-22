@@ -1,0 +1,2 @@
+# Alternative to systemd: one job every 15 minutes, never two at once on this host.
+*/15 * * * * flock -n /tmp/claude-worker.lock python3 /opt/claude-code-workers/claude_worker.py run --queue /var/lib/claude-queue --once >> /var/log/claude-worker.log 2>&1
